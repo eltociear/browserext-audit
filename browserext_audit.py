@@ -675,7 +675,10 @@ def _add(out, bins, skipped, rel, raw_size, read):
 
 def files_from_zip(data):
     out, bins, skipped = {}, [], []
-    with zipfile.ZipFile(io.BytesIO(crx_to_zip(data))) as z:
+    body = crx_to_zip(data)
+    if body[:2] != b"PK":
+        raise ValueError("not an extension package (%d bytes returned; the store may have delisted it)" % len(data))
+    with zipfile.ZipFile(io.BytesIO(body)) as z:
         for zi in z.infolist():
             if zi.is_dir() or zi.filename.startswith("META-INF/") or zi.filename.startswith("_metadata/"):
                 continue
